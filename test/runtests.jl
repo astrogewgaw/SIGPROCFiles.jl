@@ -51,4 +51,27 @@ using SIGPROCFiles
             @test all(d .≈ [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0])
         end
     end
+
+    @testset "Round trips" begin
+        mktempdir() do dir
+            m = SIGPROCFiles.loadhdr("./data/test.fil")
+            SIGPROCFiles.savehdr("$dir/test.hdr", m)
+            @test SIGPROCFiles.loadhdr("$dir/test.hdr") == m
+
+            for nbits in [1, 2, 4, 8, 32]
+                fname = "./data/test_$(nbits)bit.fil"
+                m, d = SIGPROCFiles.loadfil(fname)
+                SIGPROCFiles.savefil("$dir/out.fil", m, d)
+                @test filesize("$dir/out.fil") == filesize(fname)
+                @test SIGPROCFiles.loadfil("$dir/out.fil") == (m, d)
+            end
+
+            for fname in ["test_i8.tim", "test_ui8.tim", "test_f32.tim"]
+                m, d = SIGPROCFiles.loadtim("./data/$fname")
+                SIGPROCFiles.savetim("$dir/out.tim", m, d)
+                @test filesize("$dir/out.tim") == filesize("./data/$fname")
+                @test SIGPROCFiles.loadtim("$dir/out.tim") == (m, d)
+            end
+        end
+    end
 end
