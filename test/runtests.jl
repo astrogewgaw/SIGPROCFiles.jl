@@ -1,5 +1,6 @@
 using Test
 using SIGPROCFiles
+using TimeDomainData
 
 @testset "SIGPROCFiles.jl" begin
     @testset "Header data" begin
@@ -72,6 +73,67 @@ using SIGPROCFiles
                 @test filesize("$dir/out.tim") == filesize("./data/$fname")
                 @test SIGPROCFiles.loadtim("$dir/out.tim") == (m, d)
             end
+        end
+    end
+
+    @testset "TimeDomainData extension" begin
+        ds = loadfil(DynamicSpectrum, "./data/test_8bit.fil")
+        m, d = loadfil("./data/test_8bit.fil")
+        @test ds isa DynamicSpectrum{UInt8}
+        @test parent(ds) == d
+        @test nchans(ds) == m[:nchans]
+        @test ds.fch1 == m[:fch1] && ds.foff == m[:foff]
+        @test sampletime(ds) == m[:tsamp] && starttime(ds) == m[:tstart]
+        @test source(ds) == m[:source_name]
+        @test info(ds).nbits == 8
+
+        # src_raj = 122637.6361 (12h26m37.6361s), src_dej = 135752.112 (+13°57'52.112")
+        h = SIGPROCFiles.loadhdr("./data/test.fil")
+        i = info(loadfil(DynamicSpectrum, "./data/test.fil"))
+        @test i.ra ≈ 15 * (12 + 26 / 60 + 37.6361 / 3600)
+        @test i.dec ≈ 13 + 57 / 60 + 52.112 / 3600
+        @test h[:src_raj] == 122637.6361
+
+        ts = loadtim(TimeSeries, "./data/test_f32.tim")
+        @test ts == 0:15
+        @test dm(ts) == 26.31
+        @test info(ts).dec < 0
+
+        mktempdir() do dir
+            for nbits in [1, 2, 4, 8, 32]
+                fname = "./data/test_$(nbits)bit.fil"
+                savefil("$dir/out.fil", loadfil(DynamicSpectrum, fname))
+                @test filesize("$dir/out.fil") == filesize(fname)
+                @test loadfil("$dir/out.fil") == loadfil(fname)
+            end
+
+            for fname in ["test_i8.tim", "test_ui8.tim", "test_f32.tim"]
+                savetim("$dir/out.tim", loadtim(TimeSeries, "./data/$fname"))
+                @test filesize("$dir/out.tim") == filesize("./data/$fname")
+                @test loadtim("$dir/out.tim") == loadtim("./data/$fname")
+            end
+
+            # Edited metadata is written, not the stale values loaded from disk.
+            orig = loadfil(DynamicSpectrum, "./data/test.fil")
+            oi = info(orig)
+            moved = ObservationInfo(; source="moved", ra=oi.ra + 1, dec=-oi.dec, nbits=oi.nbits,
+                                    extras=oi.extras)
+            savefil("$dir/out.fil", DynamicSpectrum(parent(orig), orig.fch1, orig.foff, orig.tsamp,
+                                                    orig.tstart, 10.0, moved))
+            back = loadfil(DynamicSpectrum, "$dir/out.fil")
+            @test source(back) == "moved"
+            @test info(back).ra ≈ oi.ra + 1
+            @test info(back).dec ≈ -oi.dec
+            @test dm(back) == 10
+
+            # Data built in memory, with no header to inherit.
+            new = DynamicSpectrum(rand(Float32, 16, 100); fch1=1400, foff=-0.5, tsamp=1e-4,
+                                  tstart=60000)
+            savefil("$dir/new.fil", new)
+            back = loadfil(DynamicSpectrum, "$dir/new.fil")
+            @test parent(back) == parent(new)
+            @test (back.fch1, back.foff, back.tsamp, back.tstart) == (1400, -0.5, 1e-4, 60000)
+            @test info(back).nbits == 32
         end
     end
 end

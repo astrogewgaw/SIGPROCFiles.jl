@@ -8,6 +8,8 @@ export savetim
 export savefil
 
 using PackedIntegers
+using TimeDomainData: DynamicSpectrum, ObservationInfo, TimeSeries, dm, info, nchans, nsamples,
+    sampletime, starttime
 
 struct InvalidFile <: Exception end
 Base.showerror(io::IO, _::InvalidFile) = print(io, "This is not a valid SIGPROC file.")
@@ -166,5 +168,6 @@ function savefil(s::IOStream, meta, data)
     savehdr(s, meta)
     put(s, data, meta[:nbits])
 end
+include("timedomain.jl")
 
 end

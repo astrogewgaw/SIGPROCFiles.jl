@@ -1,11 +1,16 @@
 name = "SIGPROCFiles"
-version = "0.0.1"
+version = "0.0.2"
 uuid = "5f30fb9f-668d-42ca-b792-67747b8fdcd1"
 authors = ["Ujjwal Panda <ujjwalpanda97@gmail.com>"]
 
 [deps]
 PackedIntegers = "7c0bfd36-8adf-4958-a1b0-362003732c56"
+TimeDomainData = "05de5e89-5509-4d12-b219-f9b67abd371d"
+
+[sources]
+TimeDomainData = {path = "../TimeDomainData"}
 
 [compat]
-julia = "1.9"
+julia = "1.10"
 PackedIntegers = "^0.0"
+TimeDomainData = "0.1"
