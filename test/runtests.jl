@@ -1,3 +1,4 @@
+using Aqua
 using Test
 using SIGPROCFiles
 using TimeDomainRadioData
@@ -43,13 +44,45 @@ using TimeDomainRadioData
         @test all(d[65, 101:110] .≈ [121, 94, 94, 124, 151, 118, 132, 74, 112, 65])
 
         _, d = SIGPROCFiles.loadfil("./data/test_32bit.fil")
-        @test all(d[65, 101:110] .≈ [1.166237, -0.84468514, 0.874816, 1.4028563, -0.98618776, -0.80890864, -1.6307002, 1.1306021, 0.50498164, -1.6316832])
+        @test all(
+            d[65, 101:110] .≈ [
+                1.166237,
+                -0.84468514,
+                0.874816,
+                1.4028563,
+                -0.98618776,
+                -0.80890864,
+                -1.6307002,
+                1.1306021,
+                0.50498164,
+                -1.6316832,
+            ],
+        )
     end
 
     @testset "Time series data" begin
         for fname in ["test_i8.tim", "test_ui8.tim", "test_f32.tim"]
             _, d = SIGPROCFiles.loadtim("./data/$fname")
-            @test all(d .≈ [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0])
+            @test all(
+                d .≈ [
+                    0.0,
+                    1.0,
+                    2.0,
+                    3.0,
+                    4.0,
+                    5.0,
+                    6.0,
+                    7.0,
+                    8.0,
+                    9.0,
+                    10.0,
+                    11.0,
+                    12.0,
+                    13.0,
+                    14.0,
+                    15.0,
+                ],
+            )
         end
     end
 
@@ -116,10 +149,25 @@ using TimeDomainRadioData
             # Edited metadata is written, not the stale values loaded from disk.
             orig = loadfil(DynamicSpectrum, "./data/test.fil")
             oi = info(orig)
-            moved = ObservationInfo(; source="moved", ra=oi.ra + 1, dec=-oi.dec, nbits=oi.nbits,
-                                    extras=oi.extras)
-            savefil("$dir/out.fil", DynamicSpectrum(parent(orig), orig.fch1, orig.foff, orig.tsamp,
-                                                    orig.tstart, 10.0, moved))
+            moved = ObservationInfo(;
+                source = "moved",
+                ra = oi.ra + 1,
+                dec = -oi.dec,
+                nbits = oi.nbits,
+                extras = oi.extras,
+            )
+            savefil(
+                "$dir/out.fil",
+                DynamicSpectrum(
+                    parent(orig),
+                    orig.fch1,
+                    orig.foff,
+                    orig.tsamp,
+                    orig.tstart,
+                    10.0,
+                    moved,
+                ),
+            )
             back = loadfil(DynamicSpectrum, "$dir/out.fil")
             @test source(back) == "moved"
             @test info(back).ra ≈ oi.ra + 1
@@ -127,19 +175,23 @@ using TimeDomainRadioData
             @test dm(back) == 10
 
             # Data built in memory, with no header to inherit.
-            new = DynamicSpectrum(rand(Float32, 16, 100); fch1=1400, foff=-0.5, tsamp=1e-4,
-                                  tstart=60000)
+            new = DynamicSpectrum(
+                rand(Float32, 16, 100);
+                fch1 = 1400,
+                foff = -0.5,
+                tsamp = 1.0e-4,
+                tstart = 60000,
+            )
             savefil("$dir/new.fil", new)
             back = loadfil(DynamicSpectrum, "$dir/new.fil")
             @test parent(back) == parent(new)
-            @test (back.fch1, back.foff, back.tsamp, back.tstart) == (1400, -0.5, 1e-4, 60000)
+            @test (back.fch1, back.foff, back.tsamp, back.tstart) ==
+                (1400, -0.5, 1.0e-4, 60000)
             @test info(back).nbits == 32
         end
     end
-end
 
-using Aqua
-
-@testset "Aqua" begin
-    Aqua.test_all(SIGPROCFiles)
+    @testset "Aqua" begin
+        Aqua.test_all(SIGPROCFiles)
+    end
 end

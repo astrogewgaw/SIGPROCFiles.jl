@@ -12,5 +12,5 @@ TimeDomainRadioData = {path = "../TimeDomainRadioData"}
 
 [compat]
 julia = "1.10"
-PackedIntegers = "^0.0"
+PackedIntegers = "0.0"
 TimeDomainRadioData = "0.1"

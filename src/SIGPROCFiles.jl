@@ -1,15 +1,23 @@
 module SIGPROCFiles
 
+using PackedIntegers
+using TimeDomainRadioData:
+    DynamicSpectrum,
+    ObservationInfo,
+    TimeSeries,
+    dm,
+    info,
+    nchans,
+    nsamples,
+    sampletime,
+    starttime
+
 export loadhdr
 export loadtim
 export loadfil
 export savehdr
 export savetim
 export savefil
-
-using PackedIntegers
-using TimeDomainRadioData: DynamicSpectrum, ObservationInfo, TimeSeries, dm, info, nchans, nsamples,
-    sampletime, starttime
 
 struct InvalidFile <: Exception end
 Base.showerror(io::IO, _::InvalidFile) = print(io, "This is not a valid SIGPROC file.")
@@ -62,8 +70,8 @@ const TYPES = Dict(
 )
 
 function loadhdr(f::AbstractString)
-    open(f) do s
-        loadhdr(s)
+    return open(f) do s
+        return loadhdr(s)
     end
 end
 
@@ -77,12 +85,12 @@ function loadhdr(s::IOStream)
         typ = TYPES[Symbol(key)]
         meta[Symbol(key)] = (typ == String) ? str(s) : read(s, typ)
     end
-    meta
+    return meta
 end
 
 function savehdr(f::AbstractString, meta)
-    open(f, "w") do s
-        savehdr(s, meta)
+    return open(f, "w") do s
+        return savehdr(s, meta)
     end
 end
 
@@ -93,36 +101,31 @@ function savehdr(s::IOStream, meta)
         str(s, String(key))
         (typ == String) ? str(s, val) : write(s, typ(val))
     end
-    str(s, "HEADER_END")
+    return str(s, "HEADER_END")
 end
 
 const DTYPES = Dict(
-    1 => UInt8,
-    2 => UInt8,
-    4 => UInt8,
-    8 => UInt8,
-    16 => UInt16,
-    32 => Float32,
+    1 => UInt8, 2 => UInt8, 4 => UInt8, 8 => UInt8, 16 => UInt16, 32 => Float32
 )
 
 function get(s, nbits)
     data = reinterpret(DTYPES[nbits], read(s))
-    nbits ∈ [1 2 4] ? unpack(data; n=nbits) : data
+    return nbits ∈ [1 2 4] ? unpack(data; n = nbits) : data
 end
 
 function put(s, data, nbits)
     typ = DTYPES[nbits]
     data = vec(data)
-    if nbits ∈ [1 2 4]
-        write(s, pack(UInt8.(data); n=nbits))
+    return if nbits ∈ [1 2 4]
+        write(s, pack(UInt8.(data); n = nbits))
     else
         write(s, sizeof(eltype(data)) == sizeof(typ) ? data : typ.(data))
     end
 end
 
 function loadtim(f::AbstractString)
-    open(f) do s
-        loadtim(s)
+    return open(f) do s
+        return loadtim(s)
     end
 end
 
@@ -130,12 +133,12 @@ function loadtim(s::IOStream)
     meta = loadhdr(s)
     nbits = meta[:nbits]
     data = get(s, nbits)
-    meta, data
+    return meta, data
 end
 
 function loadfil(f::AbstractString)
-    open(f) do s
-        loadfil(s)
+    return open(f) do s
+        return loadfil(s)
     end
 end
 
@@ -144,29 +147,29 @@ function loadfil(s::IOStream)
     nbits = meta[:nbits]
     data = get(s, nbits)
     data = reshape(data, Int64(meta[:nchans]), :)
-    meta, data
+    return meta, data
 end
 
 function savetim(f::AbstractString, meta, data)
-    open(f, "w") do s
-        savetim(s, meta, data)
+    return open(f, "w") do s
+        return savetim(s, meta, data)
     end
 end
 
 function savetim(s::IOStream, meta, data)
     savehdr(s, meta)
-    put(s, data, meta[:nbits])
+    return put(s, data, meta[:nbits])
 end
 
 function savefil(f::AbstractString, meta, data)
-    open(f, "w") do s
-        savefil(s, meta, data)
+    return open(f, "w") do s
+        return savefil(s, meta, data)
     end
 end
 
 function savefil(s::IOStream, meta, data)
     savehdr(s, meta)
-    put(s, data, meta[:nbits])
+    return put(s, data, meta[:nbits])
 end
 include("timedomain.jl")
 
