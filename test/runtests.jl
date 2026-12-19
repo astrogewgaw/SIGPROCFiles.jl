@@ -1,6 +1,6 @@
 using Test
 using SIGPROCFiles
-using TimeDomainData
+using TimeDomainRadioData
 
 @testset "SIGPROCFiles.jl" begin
     @testset "Header data" begin
@@ -76,7 +76,7 @@ using TimeDomainData
         end
     end
 
-    @testset "TimeDomainData extension" begin
+    @testset "TimeDomainRadioData extension" begin
         ds = loadfil(DynamicSpectrum, "./data/test_8bit.fil")
         m, d = loadfil("./data/test_8bit.fil")
         @test ds isa DynamicSpectrum{UInt8}

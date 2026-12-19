@@ -8,7 +8,7 @@ export savetim
 export savefil
 
 using PackedIntegers
-using TimeDomainData: DynamicSpectrum, ObservationInfo, TimeSeries, dm, info, nchans, nsamples,
+using TimeDomainRadioData: DynamicSpectrum, ObservationInfo, TimeSeries, dm, info, nchans, nsamples,
     sampletime, starttime
 
 struct InvalidFile <: Exception end

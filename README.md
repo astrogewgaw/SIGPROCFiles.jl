@@ -6,6 +6,10 @@
 ![License][license]
 ![GitHub Stars][stars]
 [![Gitmoji Badge][gitmoji_badge]][gitmoji]
+[![CI][ci_badge]][ci]
+[![Coverage][coverage_badge]][coverage]
+[![Code Style: Blue][blue_badge]][blue]
+[![Code Style: Runic][runic_badge]][runic]
 
 <br/>
 </div>
@@ -45,12 +49,12 @@ savetim("copy.tim", meta, data)
 
 The data are read at the bit depth in the header, `nbits`: 1, 2 and 4-bit samples are unpacked to `UInt8`, 8 and 16-bit samples are read as unsigned integers, and 32-bit samples as floats. Saving packs them back to the same depth.
 
-## TimeDomainData
+## TimeDomainRadioData
 
-Filterbank files also load into, and save from, the containers of [**`TimeDomainData.jl`**][tdd], which keep their metadata (frequencies, sampling time, start time, DM, source, telescope, position) and are taken by other packages, such as the `*Dedispersion.jl` packages:
+Filterbank files also load into, and save from, the containers of [**`TimeDomainRadioData.jl`**][tdd], which keep their metadata (frequencies, sampling time, start time, DM, source, telescope, position) and are taken by other packages, such as the `*Dedispersion.jl` packages:
 
 ```julia
-using SIGPROCFiles, TimeDomainData
+using SIGPROCFiles, TimeDomainRadioData
 
 ds = loadfil(DynamicSpectrum, "obs.fil")   # a DynamicSpectrum
 ts = loadtim(TimeSeries, "obs.tim")        # a TimeSeries
@@ -66,7 +70,15 @@ Header fields that the containers do not hold are kept in their `info`, so they 
 [gitmoji]: https://gitmoji.dev
 [sigproc]: https://sigproc.sourceforge.net
 [PI]: https://github.com/astrogewgaw/PackedIntegers.jl
-[tdd]: https://github.com/astrogewgaw/TimeDomainData.jl
+[tdd]: https://github.com/astrogewgaw/TimeDomainRadioData.jl
 [gitmoji_badge]: https://img.shields.io/badge/gitmoji-%20😜%20😍-FFDD67.svg?style=for-the-badge
 [stars]: https://img.shields.io/github/stars/astrogewgaw/SIGPROCFiles.jl?style=for-the-badge
 [license]: https://img.shields.io/github/license/astrogewgaw/SIGPROCFiles.jl?style=for-the-badge
+[ci]: https://github.com/astrogewgaw/SIGPROCFiles.jl/actions/workflows/CI.yml
+[ci_badge]: https://img.shields.io/github/actions/workflow/status/astrogewgaw/SIGPROCFiles.jl/CI.yml?branch=main&label=CI&style=for-the-badge
+[coverage]: https://codecov.io/gh/astrogewgaw/SIGPROCFiles.jl
+[coverage_badge]: https://img.shields.io/codecov/c/github/astrogewgaw/SIGPROCFiles.jl?style=for-the-badge
+[blue]: https://github.com/JuliaDiff/BlueStyle
+[blue_badge]: https://img.shields.io/badge/code%20style-blue-4495d1.svg?style=for-the-badge
+[runic]: https://github.com/fredrikekre/Runic.jl
+[runic_badge]: https://img.shields.io/badge/code_style-%E1%9A%B1%E1%9A%A2%E1%9A%BE%E1%9B%81%E1%9A%B2-black?style=for-the-badge

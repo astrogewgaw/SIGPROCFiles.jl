@@ -5,12 +5,12 @@ authors = ["Ujjwal Panda <ujjwalpanda97@gmail.com>"]
 
 [deps]
 PackedIntegers = "7c0bfd36-8adf-4958-a1b0-362003732c56"
-TimeDomainData = "05de5e89-5509-4d12-b219-f9b67abd371d"
+TimeDomainRadioData = "05de5e89-5509-4d12-b219-f9b67abd371d"
 
 [sources]
-TimeDomainData = {path = "../TimeDomainData"}
+TimeDomainRadioData = {path = "../TimeDomainRadioData"}
 
 [compat]
 julia = "1.10"
 PackedIntegers = "^0.0"
-TimeDomainData = "0.1"
+TimeDomainRadioData = "0.1"

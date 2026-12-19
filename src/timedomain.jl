@@ -1,4 +1,4 @@
-# Methods on TimeDomainData's containers.
+# Methods on TimeDomainRadioData's containers.
 
 # Header keys always rebuilt from the typed fields on save, and so kept out of
 # `info.extras`. All other keys go through `extras`. That includes the optional
